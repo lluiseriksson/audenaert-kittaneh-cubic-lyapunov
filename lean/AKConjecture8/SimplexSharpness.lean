@@ -28,7 +28,7 @@ operations and zero compiler-trusted reduction):
    proving every regular simplex identically saturates the Master Cubic-Lyapunov bound.
 6. `binary_eq52_sharpness_poly`:
    `8 m^2 / (2 m^2 + 1) = 4 - 4 / (2 m^2 + 1) -> 4`, proving sharpness of the constant `4`
-   in the binary Block-Lyapunov contraction bound (Theorems 3 and 4).
+   in the binary Block-Lyapunov contraction bound (Theorems 1.4 and 1.5).
 -/
 
 namespace AKConjecture8
@@ -255,7 +255,7 @@ theorem simplex_sqrt_eq52_lower (d : Nat) (hd : 2 ≤ d) :
     omega
   exact Nat.lt_of_add_lt_add_right hcomp
 
-/-- Unified Sharpness Polynomial Identity (Theorems 2 and 3, EVERY `d >= 1`):
+/-- Unified Sharpness Polynomial Identity (Lemma 6.1, Theorems 1.3 and 1.4, EVERY `d >= 1`):
     `4 d^4 (4 d + 3) = (4 d - 3) (2 d + 1) (d + 1) (2 d^2 + 1) + (2 d^3 + 5 d + 3)`.
     Proves simultaneously:
     - `c_51(d+1) > 1 - 3/(4d)` for all `d >= 2` (hence optimal `c = 1`), and

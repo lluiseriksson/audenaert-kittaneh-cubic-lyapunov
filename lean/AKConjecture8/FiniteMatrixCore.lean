@@ -12,12 +12,12 @@ Formally proves over any ordered field `[OrdField α]` and arbitrary finite dime
 3. `cs2_spectral_trace_ineq`:
    CS2 (`(Tr(W^{-1} X^2))^2 <= Tr(W^{-1} X^2 W^{-1} X) * Tr(X)`) from any
    nonnegative spectral decomposition `X = U diag(lam) U^T`.
-4. `master_cubic_lyapunov_theorem` (Theorem 1, arbitrary `N`):
+4. `master_cubic_lyapunov_theorem` (Theorem 1.2, arbitrary `N`):
    `T_W - S <= T_W^3 / (2 S^2) - T_W / 2 <= Phi_W(X^2) - T_W / 2`.
-5. `binary_harmonic_parseval_theorem` (Theorem 2 binary bridge, arbitrary `na, nb`):
+5. `binary_harmonic_parseval_theorem` (Theorem 1.3 / Lemma 4.1 binary bridge, arbitrary `na, nb`):
    `Q(A, B) <= 2 sum_i a_i p_i + 2 sum_k b_k q_k`.
 6. `lyapunov_trace_identity`, `bipartite_lyapunov_offdiag_bound`, and
-   `binary_block_lyapunov_theorem` (Theorem 3 binary contraction bound, arbitrary `na, nb`):
+   `binary_block_lyapunov_theorem` (Theorem 1.4 binary contraction bound, arbitrary `na, nb`):
    `Q_E <= 4 * (sum_i a_i + sum_k b_k - Tr(X_A) - Tr(X_B))`.
 -/
 
@@ -322,7 +322,7 @@ def crossTraceW {N : Nat} (w : Fin N → α) (X : Mat α N N) : α :=
   finSum N (fun i => finSum N (fun k =>
     ((matSq X i k) ⊗ (X i k)) ⊘ (w i ⊗ w k)))
 
-/-! ### Theorem 1: Master Cubic-Lyapunov Trace Inequality (Arbitrary `N`) -/
+/-! ### Theorem 1.2: Master Cubic-Lyapunov Trace Inequality (Arbitrary `N`) -/
 
 /-- Exact weighted Lyapunov norm identity: `Phi_W(W X + X W) = 2 * T_W(X)` for symmetric `X`. -/
 theorem lyapunov_norm_WX_plus_XW {N : Nat} (w : Fin N → α) (hw : ∀ i, (𝟎 : α) ≺ w i)
@@ -513,7 +513,7 @@ theorem cs2_spectral_trace_ineq {N : Nat} (lam : Fin N → α) (hlam : ∀ r, (�
   have hS_nonneg : (𝟎 : α) ≼ finSum N lam := finSum_nonneg hlam
   exact F.le_trans _ _ _ hcs (mul_le_mul_of_nonneg_right hdiag_le_full hS_nonneg)
 
-/-- Theorem 1 (Master Cubic-Lyapunov Trace Inequality for arbitrary `N`):
+/-- Theorem 1.2 (Master Cubic-Lyapunov Trace Inequality for arbitrary `N`):
     Given positive diagonal weights `w`, symmetric `X`, `T := traceW w X > 0`, `S := matTrace X > 0`,
     and the CS2 Hilbert-Schmidt inequality `T^2 <= crossTraceW w X * S` (certified for any PSD
     spectrally decomposed `X` by `cs2_spectral_trace_ineq`):
@@ -578,7 +578,7 @@ theorem master_cubic_lyapunov_theorem {N : Nat} (w : Fin N → α) (hw : ∀ i, 
   have hdiv : (T ⊗ T ⊗ T) ⊘ (two ⊗ (S ⊗ S)) ≼ P := (div_le_iff_le_mul h2S2_pos).mpr hT3_le
   exact add_le_add_right (⊖ (T ⊘ two)) hdiv
 
-/-! ### Theorem 2 Binary Bridge: Harmonic Parseval Inequality (Arbitrary `na, nb`) -/
+/-! ### Theorem 1.3 / Lemma 4.1 Binary Bridge: Harmonic Parseval Inequality (Arbitrary `na, nb`) -/
 
 /-- Binary Harmonic Parseval Inequality (arbitrary spectral dimensions `na, nb`):
     Given positive eigenvalues `a i > 0`, `b k > 0`, nonnegative terms `g i k <= x i k + y i k`
@@ -643,7 +643,7 @@ theorem binary_harmonic_parseval_theorem {na nb : Nat}
       (le_of_lt two_pos)
   exact F.le_trans _ _ _ hstep1 (add_le_add hA hB)
 
-/-! ### Theorem 3 Binary Bridge: Block-Lyapunov Contraction Bound (Arbitrary `na, nb`) -/
+/-! ### Theorem 1.4 Binary Bridge: Block-Lyapunov Contraction Bound (Arbitrary `na, nb`) -/
 
 /-- Exact Lyapunov trace identity for any symmetric matrix `X` with `(X^2)_{ii} = w_i^2`:
     `2 * sum_{i,j} (X_{ij} - w_i delta_{ij})^2 / w_i = 4 * (sum_i w_i - Tr(X))`. -/
@@ -743,7 +743,7 @@ theorem lyapunov_trace_identity {N : Nat} (w : Fin N → α) (hw : ∀ i, (𝟎 
   unfold two
   rw [right_distrib, F.one_mul]
 
-/-- Bipartite Lyapunov off-diagonal bound (Theorem 3, Step 1, arbitrary `na, nb`):
+/-- Bipartite Lyapunov off-diagonal bound (Theorem 1.4, Step 3, arbitrary `na, nb`):
     Given diagonal weights `a : Fin na -> α`, `b : Fin nb -> α` positive, symmetric diagonal
     blocks `XA`, `XB`, and off-diagonal block `C : Mat α na nb` satisfying the diagonal
     squares identities `(XA^2 + C C^T)_{ii} = a_i^2` and `(XB^2 + C^T C)_{kk} = b_k^2`:
@@ -939,7 +939,7 @@ theorem bipartite_lyapunov_offdiag_bound {na nb : Nat}
   rw [hrhs_eq] at htot
   exact htot
 
-/-- Theorem 3 (Binary Block-Lyapunov Contraction Bound, arbitrary `na, nb`):
+/-- Theorem 1.4 (Binary Block-Lyapunov Contraction Bound, arbitrary `na, nb`):
     Given positive spectral weights `a`, `b`, symmetric blocks `XA`, `XB`, off-diagonal `C`,
     coupling `E = XA C + C XB`, diagonal square identities `(XA^2 + C C^T)_{ii} = a_i^2`,
     `(XB^2 + C^T C)_{kk} = b_k^2`, and the contraction bounds

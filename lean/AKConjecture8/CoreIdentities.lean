@@ -4,7 +4,7 @@ import AKConjecture8.OrdField
 # Core Algebraic Identities for Audenaert-Kittaneh Conjecture 8 (Pure Init)
 
 Proves the fundamental ordered-field identities and inequalities underpinning
-Theorems 1 through 5:
+Theorems 1.2 through 1.6 of the manuscript:
 1. `cubic_factorization` and `cubic_ge_linear`:
    `T^3 / (2 S^2) - T / 2 = (T - S) + (T - S)^2 (T + 2 S) / (2 S^2) >= T - S`.
 2. `harmonic_weighted_sq_le`, `harmonic_parseval_scalar`, and `harmonic_block_lyapunov_scalar`:
@@ -91,7 +91,7 @@ theorem le_of_sq_le_sq {a b : α} (_ha : (𝟎 : α) ≼ a) (hb : (𝟎 : α) �
         exact h1
       exact (F.lt_iff_le_not_le _ _).mp hprod_pos |>.2 hnonpos
 
-/-! ### Theorem 1 Algebraic Core: Exact Cubic-Lyapunov Factorization -/
+/-! ### Theorem 1.2 Algebraic Core: Exact Cubic-Lyapunov Factorization -/
 
 /-- Exact polynomial identity in any ordered field:
     `T^3 - T S^2 = 2 S^2 (T - S) + (T - S)^2 (T + 2 S)`. -/
@@ -177,7 +177,7 @@ theorem cubic_ge_linear {T S : α} (hT : (𝟎 : α) ≼ T) (hS : (𝟎 : α) �
   rw [add_zero] at hle
   exact hle
 
-/-! ### Harmonic-Mean Cauchy-Schwarz Identity (Used in Theorems 2 and 3) -/
+/-! ### Harmonic-Mean Cauchy-Schwarz Identity (Used in Theorems 1.3 and 1.4) -/
 
 /-- Exact scalar identity:
     `(a + b) (b u^2 + a v^2) - a b (u + v)^2 = (b u - a v)^2`. -/
@@ -308,7 +308,7 @@ theorem harmonic_weighted_sq_le {a b : α} (ha : (𝟎 : α) ≺ a) (hb : (𝟎 
       ← F.mul_assoc, inv_mul_cancel (a ⊗ b) (ne_zero_of_pos hp_pos), F.one_mul] at hmul
   exact hmul
 
-/-- Binary Parseval scalar inequality (Theorem 2):
+/-- Binary Parseval scalar inequality (Theorem 1.3 / Lemma 4.1):
     for `a > 0`, `b > 0`, and any `x, y`:
     `(2 a b / (a + b)) * (x + y)^2 <= 2 a x^2 + 2 b y^2`. -/
 theorem harmonic_parseval_scalar {a b : α} (ha : (𝟎 : α) ≺ a) (hb : (𝟎 : α) ≺ b) (x y : α) :
@@ -348,7 +348,7 @@ theorem harmonic_parseval_scalar {a b : α} (ha : (𝟎 : α) ≺ a) (hb : (𝟎
   rw [hlhs, hrhs] at hmul
   exact hmul
 
-/-- Binary Block-Lyapunov scalar inequality (Theorem 3):
+/-- Binary Block-Lyapunov scalar inequality (Theorem 1.4):
     for `a > 0`, `b > 0`, and any `u, v`:
     `2 * (u + v)^2 / (a + b) <= 2 * (u^2 / a) + 2 * (v^2 / b)`. -/
 theorem harmonic_block_lyapunov_scalar {a b : α} (ha : (𝟎 : α) ≺ a) (hb : (𝟎 : α) ≺ b) (u v : α) :
@@ -358,7 +358,7 @@ theorem harmonic_block_lyapunov_scalar {a b : α} (ha : (𝟎 : α) ≺ a) (hb :
   rw [F.left_distrib two ((u ⊗ u) ⊘ a) ((v ⊗ v) ⊘ b)] at h
   exact h
 
-/-! ### Theorem 5 Algebraic Core: Classical Commuting Constants (`c_comm = 1/2`, `c'_comm = 1`) -/
+/-! ### Theorem 1.6 Algebraic Core: Classical Commuting Constants (`c_comm = 1/2`, `c'_comm = 1`) -/
 
 /-- Monotonicity of `f_c(x) = x + c - sqrt(x^2 + c^2)` in any ordered field:
     if `0 <= r <= u`, `sr >= 0`, `su >= 0`, `sr^2 = r^2 + c^2`, `su^2 = u^2 + c^2`,
