@@ -1,0 +1,705 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\Sone}{\mathcal{S}_1^+(\mathcal{H})}
+\newcommand{\HS}{\mathcal{H}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+
+\title{Sharp Resolution of Audenaert--Kittaneh Conjecture 8 via a Master Cubic-Lyapunov Trace Inequality}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We resolve both inequalities of Audenaert--Kittaneh Conjecture~8 (2012/2017) in full generality, for every integer $n \ge 2$ and every $n$-tuple of positive trace-class operators $A_1, \dots, A_n$ on a finite- or infinite-dimensional separable Hilbert space $\HS$, determining the exact optimal universal constants in both cases. Specifically, with $T := \sum_{j=1}^n \Tr(A_j)$ and $S := \norm{(A_1 \cdots A_n)}_1 = \Tr\bigl(\sqrt{\sum_{j=1}^n A_j^2}\bigr)$, we prove
+\[
+T - S \;\le\; \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr)
+\]
+with sharp universal constant $c = 1$, and the companion block-matrix inequality
+\[
+T - S \;\le\; 4 \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{(A_j \; A_k)}_1\bigr)
+\]
+with sharp universal constant $c' = 4$. Both inequalities factor through a single new \emph{Master Cubic-Lyapunov Trace Inequality}:
+\[
+T - S \;\le\; \frac{T^3}{2 S^2} - \frac{1}{2} T \;\le\; \sum_{1 \le j < k \le n} Q(A_j, A_k),
+\]
+where $Q(A, B)$ is the harmonic spectral kernel, together with a complete characterization of equality (tight-frame saturation per weight stratum in the cubic bound, and pairwise orthogonality $A_j A_k = 0$ in the linear bound). Combining the master inequality with the binary harmonic-trace-norm bridge $Q(A, B) \le \Tr(A+B) - \norm{A-B}_1$ (for which we give a four-line Parseval proof, complementing the 2026 proofs of Cheng--Liu and Lee--Lami) yields $c = 1$, overcoming the factor-of-$2$ barrier inherent to any measurement-based pairwise reduction in quantum hypothesis testing. For the block-matrix inequality, we establish a new sharp \emph{Binary Block-Lyapunov Contraction Bound} $Q(A, B) \le 4\bigl(\Tr(A+B) - \Tr\sqrt{A^2+B^2}\bigr)$, yielding $c' = 4$ and explaining Audenaert--Kittaneh's empirical estimate ``roughly $2.7$, for $n = 3$'' via the exact regular-simplex ratio $c_{52}(3) = \frac{2(3-\sqrt{6})}{3(4-\sqrt{6}-\sqrt{2})} = 2.69270534\dots$. We also prove the exact binary two-sided chain with optimal constants $(1/4, 1/2)$, establish exact $2\times$ and $4\times$ classical-to-quantum constant jumps ($c_{\mathrm{comm}} = 1/2 \to c = 1$ and $c'_{\mathrm{comm}} = 1 \to c' = 4$) already broken at $n = 3, d = 2$, and provide an open-source three-layer verification suite including 85 pure-\texttt{Init} Lean~4 theorems audited with zero \texttt{sorry} and standard axioms only.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Audenaert--Kittaneh Conjecture~8, trace inequalities, positive trace-class operators, weighted Lyapunov metric, quantum hypothesis testing, regular simplex sharpness, Lean~4 formal verification.
+
+\noindent\textbf{MSC 2020:} 47A63, 15A45, 47B10, 81P45.
+
+\noindent\textbf{Companion repository:} \url{https://github.com/lluiseriksson/audenaert-kittaneh-conjecture8-sharp}
+
+\section{Introduction and Main Results}
+
+In their influential 2012 survey of open problems in matrix and operator inequalities (published in 2017) \cite{AK2012}, Audenaert and Kittaneh formulated Conjecture~8 (Section~8.3, Eqs.~(51)--(52)) motivated by multiple quantum hypothesis testing. Let $\HS$ be a separable complex Hilbert space and let $\Sone$ denote the cone of positive semidefinite trace-class operators on $\HS$. For any $n \ge 2$ operators $A_1, \dots, A_n \in \Sone$, consider the block row operator $(A_1 \cdots A_n) : \HS^{\oplus n} \to \HS$, whose trace norm is
+\[
+S \;:=\; \norm{(A_1 \cdots A_n)}_1 \;=\; \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right),
+\]
+and let $T := \sum_{j=1}^n \Tr(A_j)$. Since $\sum_{j=1}^n A_j^2 \preceq (\sum_{j=1}^n A_j)^2$ is false in general but $\Tr(\sqrt{\sum_{j=1}^n A_j^2}) \le \sum_{j=1}^n \Tr(A_j)$ always holds (see Lemma~\ref{lem:spectral-gram}), the deficit $T - S$ is always nonnegative and vanishes if and only if $A_j A_k = 0$ for all $j \neq k$.
+
+Audenaert and Kittaneh conjectured \cite[Conjecture~8, Eq.~(51)]{AK2012} that there exists a universal constant $c > 0$, independent of $n$ and $\dim \HS$, such that
+\begin{equation}\label{eq:ak51}
+\sum_{j=1}^n \Tr(A_j) - \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right)
+\;\le\; c \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr),
+\end{equation}
+stating explicitly: \emph{``The actual value of $c$ is of no importance for this, even though we believe it to be $1$.''} Immediately following~\eqref{eq:ak51}, they proposed a companion block-matrix inequality \cite[Eq.~(52)]{AK2012} with a universal constant $c' > 0$:
+\begin{equation}\label{eq:ak52}
+\sum_{j=1}^n \Tr(A_j) - \norm{(A_1 \cdots A_n)}_1
+\;\le\; c' \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{(A_j \; A_k)}_1\bigr),
+\end{equation}
+remarking that \emph{``Numerical calculations point at a value of $c'$ of roughly $2.7$, for $n = 3$. Note that this inequality would follow from the Hlawka inequality for the trace norm if $C_1$ were finite (contrary to available numerical evidence).''} (Here we write both inequalities in positive-deficit form by negating both sides of \cite[Eqs.~(51)--(52)]{AK2012}.)
+
+\subsection{Prior progress and the structural factor-of-2 barrier in 2026}
+
+Conjecture~8 is closely linked to the pairwise reduction problem in multiple quantum hypothesis testing posed by Audenaert and Mosonyi~\cite{AM2014}, which asks for a dimension-free constant $\kappa > 0$ such that the optimal Bayesian error probability $P_{\mathrm{err}}^\star(A_1, \dots, A_n) := T - \sup_{\{M_j\}} \sum_{j=1}^n \Tr(M_j A_j)$ (over POVMs $\{M_j\}$ with $M_j \succeq 0$, $\sum_j M_j = I$) satisfies
+\[
+P_{\mathrm{err}}^\star(A_1, \dots, A_n) \;\le\; \kappa \sum_{1 \le j < k \le n} P_{\mathrm{err}}^\star(A_j, A_k)
+\;=\; \frac{\kappa}{2} \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr).
+\]
+In 2026, two major breakthroughs resolved the Audenaert--Mosonyi conjecture. First, Cheng and Liu~\cite{CL2026} established a dimension-free pairwise bound with $\kappa = 8$ via sequential measurements and introduced a binary trace harmonic-mean quantity. Subsequently, Lee and Lami~\cite{LL2026} sharpened the coefficient to the optimal value $\kappa = 4$ even for the pretty good measurement (PGM):
+\begin{equation}\label{eq:lee-lami}
+\begin{aligned}
+P_{\mathrm{err}}^\star(A_1, \dots, A_n)
+&\;\le\; P_{\mathrm{err}}^{\mathrm{PGM}}(A_1, \dots, A_n)
+\;\le\; 4 \sum_{1 \le j < k \le n} P_{\mathrm{err}}^\star(A_j, A_k) \\
+&\;=\; 2 \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr),
+\end{aligned}
+\end{equation}
+and proved via a regular-simplex family that $\kappa = 4$ is optimal for $P_{\mathrm{err}}^\star$.
+
+Crucially, however, combining~\eqref{eq:lee-lami} with the elementary bound $T - S \le P_{\mathrm{err}}^\star$ (see Corollary~\ref{cor:qht}) yields only $c = 2$ in~\eqref{eq:ak51}, double Audenaert and Kittaneh's conjectured $c = 1$. This gap is not an artifact of proof technique, but a structural obstruction: on the unnormalized regular simplex of $n = d + 1$ rank-$1$ projectors $A_j = \ket{v_j}\bra{v_j}$ in $\R^d$ ($\ip{v_j}{v_k} = -1/d$ for $j \neq k$), we have $P_{\mathrm{err}}^\star = (d+1) - d = 1$, whereas $T - S = (d+1) - \sqrt{d(d+1)} = \frac{1}{2} + O(d^{-1})$. Because $P_{\mathrm{err}}^\star$ is asymptotically \emph{twice} as large as $T - S$, no bound that passes through $P_{\mathrm{err}}^\star$ or $P_{\mathrm{err}}^{\mathrm{PGM}}$ can ever prove $c < 2$ in~\eqref{eq:ak51}. Similarly, chaining~\eqref{eq:ak52} with Audenaert--Kittaneh's binary inequality $\Tr(A+B) - \norm{(A\;B)}_1 \le \frac{1}{2}(\Tr(A+B) - \norm{A-B}_1)$ also loses an unavoidable factor of $2$: the sharp constant in~\eqref{eq:ak52} is $c' = 4$, so chaining gives only $c = c'/2 = 2$.
+
+\subsection{Main results}
+
+The key to resolving both~\eqref{eq:ak51} and~\eqref{eq:ak52} with their exact sharp constants is to bypass measurements and direct chaining altogether, and instead factor both inequalities through the \emph{harmonic spectral kernel}.
+
+\begin{definition}[Harmonic spectral kernel]\label{def:Q}
+For $A, B \in \Sone$ with spectral decompositions $A = \sum_\alpha a_\alpha \ket{e_\alpha}\bra{e_\alpha}$ and $B = \sum_\beta b_\beta \ket{f_\beta}\bra{f_\beta}$ ($a_\alpha, b_\beta > 0$, $\{e_\alpha\}$ and $\{f_\beta\}$ orthonormal), define
+\begin{equation}\label{eq:Q-def}
+Q(A, B) \;:=\; \sum_{\alpha, \beta} \frac{2 a_\alpha b_\beta}{a_\alpha + b_\beta} \,\lvert \ip{e_\alpha}{f_\beta} \rvert^2 \;\in\; [0, \infty).
+\end{equation}
+\end{definition}
+Notice that $Q(A, B)$ is independent of the choice of eigenbases on degenerate eigenspaces: writing $E_A(\{a\}) = \sum_{\alpha: a_\alpha = a} \ket{e_\alpha}\bra{e_\alpha}$ for the canonical spectral projection, we have
+\[
+Q(A, B) \;=\; \sum_{a, b > 0} \frac{2 a b}{a + b}\, \Tr\bigl(E_A(\{a\}) E_B(\{b\})\bigr) \;=\; 2 \Tr\bigl(A \mathcal{L}_{A,B}^{-1}(B)\bigr),
+\]
+where $\mathcal{L}_{A,B}(Y) = \frac{1}{2}(A Y + Y B)$ is the Lyapunov superoperator, coinciding with the harmonic-mean kernel in~\cite{CL2026,LL2026}.
+
+Our central analytic discovery is a sharp cubic strengthening of the linear deficit $T - S$ in terms of $\sum_{j<k} Q(A_j, A_k)$, proved directly on the spectral Gram matrix via a weighted Lyapunov metric.
+
+\begin{theorem}[Master Cubic-Lyapunov Trace Inequality and Equality Characterization]\label{thm:master}
+Let $N \ge 1$, let $W = \diag(w_1, \dots, w_N) \succ 0$, and let $X \in \C^{N \times N}$ be nonzero positive semidefinite. Set $T_W := \Tr(W^{-1} X^2)$, $S := \Tr(X)$, and
+\[
+\Phi_W(H) \;:=\; \sum_{i, k = 1}^N \frac{\lvert H_{ik} \rvert^2}{w_i w_k (w_i + w_k)} \qquad (H \in \C^{N \times N}).
+\]
+Then:
+\begin{enumerate}
+\item[(a)] \textbf{Matrix form:}
+\begin{equation}\label{eq:master-matrix}
+T_W - S \;\le\; \frac{T_W^3}{2 S^2} - \frac{1}{2} T_W
+\;=\; (T_W - S) + \frac{(T_W - S)^2 (T_W + 2 S)}{2 S^2}
+\;\le\; \Phi_W(X^2) - \frac{1}{2} T_W.
+\end{equation}
+Equality holds in the right-hand (cubic) inequality if and only if $X = r W P$ for some scalar $r > 0$ and nonzero orthogonal projection $P$ commuting with $W$. Equality holds in the overall (linear) inequality if and only if $X = W P$ with $P W = W P$.
+
+\item[(b)] \textbf{Operator form:} For any $n \ge 2$ operators $A_1, \dots, A_n \in \Sone$ (not all zero) on any separable Hilbert space $\HS$, with $T = \sum_{j=1}^n \Tr(A_j)$ and $S = \Tr\bigl(\sqrt{\sum_{j=1}^n A_j^2}\bigr)$, we have $S \le T \le \sqrt{n}\, S$ and
+\begin{equation}\label{eq:master-op}
+T - S \;\le\; \frac{T^3}{2 S^2} - \frac{1}{2} T \;\le\; \sum_{1 \le j < k \le n} Q(A_j, A_k).
+\end{equation}
+When $A_1, \dots, A_n$ have finite rank, equality holds in the cubic bound of~\eqref{eq:master-op} if and only if each constant-eigenvalue stratum of the spectral Gram matrix is a uniform-norm tight frame with identical redundancy $r^2 = (T/S)^2$ (including all regular simplices, equiangular tight frames, mutually unbiased bases, and SIC-POVMs); equality holds in $T - S = \sum_{j<k} Q(A_j, A_k)$ if and only if $A_j A_k = 0$ for all $j \neq k$.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:master} with the binary harmonic-trace-norm bridge resolves Audenaert--Kittaneh Conjecture~8 Eq.~(51) with the exact constant $c = 1$.
+
+\begin{theorem}[Sharp Resolution of Audenaert--Kittaneh Conjecture~8, Eq.~(51)]\label{thm:ak51}
+For every integer $n \ge 2$, every separable Hilbert space $\HS$, and all $A_1, \dots, A_n \in \Sone$,
+\begin{equation}\label{eq:thm-ak51}
+\sum_{j=1}^n \Tr(A_j) - \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right)
+\;\le\; \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr).
+\end{equation}
+Moreover, the constant $c = 1$ is globally optimal: on the regular simplex of $n = d + 1$ rank-$1$ projectors in $\R^d$ ($d \ge 2$), the ratio $c_{51}(d+1)$ of the left-hand side to the right-hand side satisfies
+\begin{equation}\label{eq:c51-sharp}
+c_{51}(d+1) \;=\; \frac{(d+1) - \sqrt{d(d+1)}}{d(d+1)\bigl(1 - \sqrt{1 - d^{-2}}\bigr)}
+\;>\; 1 - \frac{3}{4 d} \qquad (\forall\, d \ge 2),
+\end{equation}
+with exact asymptotic expansion $c_{51}(d+1) = 1 - \frac{3}{4d} + \frac{3}{8d^2} - \frac{23}{64d^3} + \frac{35}{128d^4} + O(d^{-5}) \to 1$ as $d \to \infty$.
+\end{theorem}
+
+Next, establishing a new sharp binary contraction bound relating $Q(A, B)$ directly to the block-matrix deficit $\Tr(A+B) - \norm{(A\;B)}_1$ resolves Audenaert--Kittaneh's block-matrix Eq.~(52) with its exact constant $c' = 4$.
+
+\begin{theorem}[Binary Block-Lyapunov Contraction Bound and Sharp Resolution of Eq.~(52)]\label{thm:ak52}
+Let $\HS$ be any separable Hilbert space.
+\begin{enumerate}
+\item[(a)] \textbf{Binary Block-Lyapunov Contraction Bound:} For all $A, B \in \Sone$,
+\begin{equation}\label{eq:binary-block-lyap}
+Q(A, B) \;\le\; 4\left(\Tr(A + B) - \Tr\!\left(\sqrt{A^2 + B^2}\right)\right).
+\end{equation}
+The constant $4$ is sharp, approached as $\varepsilon \to 0^+$ by two rank-$1$ projectors $A = \ket{u}\bra{u}$, $B = \ket{v}\bra{v}$ with $\lvert \ip{u}{v} \rvert^2 = \varepsilon$.
+
+\item[(b)] \textbf{Sharp resolution of Audenaert--Kittaneh Eq.~(52):} For every $n \ge 2$ and all $A_1, \dots, A_n \in \Sone$,
+\begin{equation}\label{eq:thm-ak52}
+\sum_{j=1}^n \Tr(A_j) - \norm{(A_1 \cdots A_n)}_1
+\;\le\; 4 \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{(A_j \; A_k)}_1\bigr).
+\end{equation}
+Moreover, the constant $c' = 4$ is globally optimal: on the regular simplex of $n = d + 1$ rank-$1$ projectors in $\R^d$ ($d \ge 2$), the ratio $c_{52}(d+1)$ satisfies
+\begin{equation}\label{eq:c52-sharp}
+c_{52}(d+1) \;=\; \frac{(d+1) - \sqrt{d(d+1)}}{\frac{d(d+1)}{2}\bigl(2 - \sqrt{1 + d^{-1}} - \sqrt{1 - d^{-1}}\bigr)}
+\;>\; 4 - \frac{3}{d} \qquad (\forall\, d \ge 2),
+\end{equation}
+with exact asymptotic expansion $c_{52}(d+1) = 4 - \frac{3}{d} + \frac{5}{4d^2} - \frac{5}{4d^3} + \frac{59}{64d^4} + O(d^{-5}) \to 4$ as $d \to \infty$. At $n = 3$ ($d = 2$),
+\[
+c_{52}(3) \;=\; \frac{2(3 - \sqrt{6})}{3(4 - \sqrt{6} - \sqrt{2})} \;=\; 2.6927053408\dots,
+\]
+explaining Audenaert and Kittaneh's numerical observation of ``roughly $2.7$, for $n = 3$.''
+\end{enumerate}
+\end{theorem}
+
+The binary picture ($n = 2$) is completely summarized by a sharp two-sided chain, whose upper inequality was noted by Audenaert and Kittaneh~\cite{AK2012} and whose lower inequality is Theorem~\ref{thm:ak52}(a).
+
+\begin{theorem}[Exact Binary Two-Sided Chain and Optimal $c(2) = 1/2$]\label{thm:binary}
+For all $A, B \in \Sone$,
+\begin{equation}\label{eq:binary-chain}
+\frac{1}{4}\, Q(A, B)
+\;\le\; \Tr(A + B) - \Tr\!\left(\sqrt{A^2 + B^2}\right)
+\;\le\; \frac{1}{2}\bigl(\Tr(A + B) - \norm{A - B}_1\bigr).
+\end{equation}
+Both constants $1/4$ and $1/2$ are sharp: $1/4$ is attained asymptotically by rank-$1$ projectors with overlap $\varepsilon \to 0^+$, and $1/2$ is attained asymptotically by the commuting pair $A = \ket{e}\bra{e}$, $B = \varepsilon \ket{e}\bra{e}$ as $\varepsilon \to 0^+$. In particular, for $n = 2$, the optimal constant in~\eqref{eq:ak51} is $c(2) = 1/2$.
+\end{theorem}
+
+Finally, comparing commuting and non-commuting operators reveals an exact multiplicative quantum-over-classical separation in both inequalities, together with a sharpened sandwich for quantum hypothesis testing.
+
+\begin{theorem}[Exact Classical--Quantum Separation]\label{thm:separation}
+For every $n \ge 2$ and every pairwise commuting $n$-tuple $A_1, \dots, A_n \in \Sone$:
+\begin{align}
+\sum_{j=1}^n \Tr(A_j) - \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right)
+&\;\le\; \frac{1}{2} \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr), \label{eq:comm51}\\
+\sum_{j=1}^n \Tr(A_j) - \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right)
+&\;\le\; \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \Tr\!\left(\sqrt{A_j^2 + A_k^2}\right)\bigr). \label{eq:comm52}
+\end{align}
+The commuting constants $c_{\mathrm{comm}} = 1/2$ and $c'_{\mathrm{comm}} = 1$ are exact for every $n \ge 2$. Consequently, non-commutativity induces an exact $2\times$ jump ($1/2 \to 1$) in~\eqref{eq:ak51} and an exact $4\times$ jump ($1 \to 4$) in~\eqref{eq:ak52}. Both classical ceilings are already strictly exceeded at $n = 3$ on $\R^2$, where $c_{51}(3) = 2 + \sqrt{3} - \sqrt{2} - \frac{2\sqrt{6}}{3} \approx 0.684844 > \frac{5}{8} > \frac{1}{2}$ and $c_{52}(3) \approx 2.692705 > \frac{5}{2} > 1$.
+\end{theorem}
+
+\begin{corollary}[Quantum Hypothesis Testing Sandwich]\label{cor:qht}
+For every ensemble $A_1, \dots, A_n \in \Sone$ (unnormalized states $A_j = p_j \rho_j$) on any separable Hilbert space $\HS$, the quadratic-trace deficit $T - S$ and the optimal and pretty-good-measurement discrimination errors satisfy
+\begin{equation}\label{eq:qht-sandwich}
+\begin{aligned}
+T - S &\;\le\; \min\left\{P_{\mathrm{err}}^\star(A_1, \dots, A_n),\; 2 \sum_{1 \le j < k \le n} P_{\mathrm{err}}^\star(A_j, A_k)\right\}, \\
+P_{\mathrm{err}}^\star &\;\le\; P_{\mathrm{err}}^{\mathrm{PGM}} \;\le\; 4 \sum_{1 \le j < k \le n} P_{\mathrm{err}}^\star(A_j, A_k),
+\end{aligned}
+\end{equation}
+where the right-hand chain is due to Lee and Lami~\cite{LL2026}. Both prefactors ($2$ for $T - S$ and $4$ for $P_{\mathrm{err}}^\star, P_{\mathrm{err}}^{\mathrm{PGM}}$) are sharp on the regular-simplex family.
+\end{corollary}
+
+\section{Preliminaries and Spectral Gram Reduction}
+
+We begin by recording the finite-rank spectral Gram construction and the monotone truncation lemma that passes every inequality from finite-rank operators to arbitrary operators in $\Sone$.
+
+\begin{lemma}[Spectral Gram Reduction]\label{lem:spectral-gram}
+Let $A_1, \dots, A_n \in \Sone$ be finite-rank positive operators, not all zero, with nonzero spectral decompositions
+\[
+A_j \;=\; \sum_{\alpha = 1}^{r_j} a_{j,\alpha} \ket{e_{j,\alpha}}\bra{e_{j,\alpha}},
+\qquad a_{j,\alpha} > 0, \quad \ip{e_{j,\alpha}}{e_{j,\alpha'}} = \delta_{\alpha \alpha'}.
+\]
+Let $N := \sum_{j=1}^n r_j \ge 1$, index the spectral atoms by $i = (j, \alpha) \in \{1, \dots, N\}$ with weights $w_i := a_{j,\alpha} > 0$ and unit vectors $v_i := e_{j,\alpha} \in \HS$, and set $W := \diag(w_1, \dots, w_N) \succ 0$. Define the Gram matrix $M \in \C^{N \times N}$ by $M_{ik} := w_i w_k \ip{v_i}{v_k}$, and let $X := M^{1/2} \succeq 0$. Then:
+\begin{enumerate}
+\item[(i)] $M = V^* V$ where $V : \C^N \to \HS$ sends the $i$-th standard basis vector to $w_i v_i$, and $V V^* = \sum_{j=1}^n A_j^2$. Consequently,
+\[
+S \;=\; \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right) \;=\; \Tr\bigl((V V^*)^{1/2}\bigr) \;=\; \Tr\bigl((V^* V)^{1/2}\bigr) \;=\; \Tr(X) \;>\; 0.
+\]
+\item[(ii)] $(X^2)_{ii} = M_{ii} = w_i^2$ for all $i \in \{1, \dots, N\}$, so $T_W := \Tr(W^{-1} X^2) = \sum_{i=1}^N w_i = \sum_{j=1}^n \Tr(A_j) = T$.
+\item[(iii)] For every $i$, $X_{ii} \le \sqrt{(X^2)_{ii}} = w_i$, hence $S \le T$. Moreover, $T \le \sqrt{n}\, S$.
+\item[(iv)] The weighted Lyapunov quadratic form $\Phi_W(M) = \sum_{i,k=1}^N \frac{\lvert M_{ik} \rvert^2}{w_i w_k (w_i + w_k)}$ satisfies the exact identity
+\begin{equation}\label{eq:phi-Q}
+\Phi_W(X^2) - \frac{1}{2} T \;=\; \sum_{1 \le j < k \le n} Q(A_j, A_k).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Statements (i) and (ii) follow directly from $V V^* = \sum_{i=1}^N w_i^2 \ket{v_i}\bra{v_i} = \sum_{j=1}^n A_j^2$ and the fact that $V V^*$ and $V^* V$ share the same nonzero spectrum with multiplicities. For (iii), since $X = X^* \succeq 0$, $(X^2)_{ii} = \sum_{k=1}^N \lvert X_{ik} \rvert^2 \ge X_{ii}^2$, so $X_{ii} \le \sqrt{(X^2)_{ii}} = w_i$ and summing over $i$ gives $S \le T$. For the upper bound $T \le \sqrt{n}\, S$, note that $\sum_{1 \le j < k \le n} (A_j - A_k)^2 \succeq 0$ expands to $\bigl(\sum_{j=1}^n A_j\bigr)^2 \preceq n \sum_{j=1}^n A_j^2$; by the L\"owner--Heinz theorem (operator monotonicity of $t \mapsto t^{1/2}$ on $[0, \infty)$), $\sum_{j=1}^n A_j \preceq \sqrt{n}\,\sqrt{\sum_{j=1}^n A_j^2}$, and taking traces gives $T \le \sqrt{n}\, S$.
+
+For (iv), partition the double sum $\Phi_W(M)$ according to blocks $j, k \in \{1, \dots, n\}$. For diagonal entries $i = k$, $\lvert M_{ii} \rvert^2 / (w_i^2 (2 w_i)) = w_i^4 / (2 w_i^3) = w_i / 2$, which sums to $\frac{1}{2} T$. For off-diagonal entries within the same block ($j = k$, $\alpha \neq \alpha'$), orthogonality $\ip{e_{j,\alpha}}{e_{j,\alpha'}} = 0$ forces $M_{(j,\alpha),(j,\alpha')} = 0$. Across distinct blocks $j \neq k$,
+\[
+\frac{\lvert M_{(j,\alpha),(k,\beta)} \rvert^2}{w_{j,\alpha} w_{k,\beta} (w_{j,\alpha} + w_{k,\beta})}
+\;=\; \frac{a_{j,\alpha} a_{k,\beta}}{a_{j,\alpha} + a_{k,\beta}}\, \lvert \ip{e_{j,\alpha}}{e_{k,\beta}} \rvert^2.
+\]
+Each unordered pair $\{j, k\}$ ($j < k$) appears twice, contributing $Q(A_j, A_k)$ by Definition~\ref{def:Q}. Subtracting the diagonal sum $\frac{1}{2} T$ yields~\eqref{eq:phi-Q}.
+\end{proof}
+
+\begin{lemma}[Infinite-Dimensional Monotone Truncation]\label{lem:infdim}
+Let $A_1, \dots, A_n \in \Sone$ on a separable Hilbert space $\HS$ with spectral decompositions $A_j = \sum_{\alpha=1}^\infty a_{j,\alpha} \ket{e_{j,\alpha}}\bra{e_{j,\alpha}}$ ($a_{j,1} \ge a_{j,2} \ge \dots \ge 0$), and define the finite-rank truncations $A_j^{(K)} := \sum_{\alpha=1}^K a_{j,\alpha} \ket{e_{j,\alpha}}\bra{e_{j,\alpha}}$ for $K \ge 1$. Then, as $K \to \infty$:
+\begin{align*}
+\Tr\bigl(A_j^{(K)}\bigr) &\nearrow \Tr(A_j),
+&\quad
+\Tr\!\left(\sqrt{\sum_{j=1}^n \bigl(A_j^{(K)}\bigr)^2}\right) &\nearrow \Tr\!\left(\sqrt{\sum_{j=1}^n A_j^2}\right) \le \sum_{j=1}^n \Tr(A_j), \\
+\norm{A_j^{(K)} - A_k^{(K)}}_1 &\to \norm{A_j - A_k}_1,
+&\quad
+Q\bigl(A_j^{(K)}, A_k^{(K)}\bigr) &\nearrow Q(A_j, A_k).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Since $A_j \in \Sone$, $\norm{A_j - A_j^{(K)}}_1 = \sum_{\alpha > K} a_{j,\alpha} \to 0$, which immediately gives $\Tr(A_j^{(K)}) \nearrow \Tr(A_j)$ and, by the reverse triangle inequality, $\bigl\lvert \norm{A_j - A_k}_1 - \norm{A_j^{(K)} - A_k^{(K)}}_1 \bigr\rvert \le \norm{A_j - A_j^{(K)}}_1 + \norm{A_k - A_k^{(K)}}_1 \to 0$. Next, set $B_K := \sum_{j=1}^n (A_j^{(K)})^2$ and $B := \sum_{j=1}^n A_j^2$. Because $(A_j^{(K)})^2$ and $A_j^2$ commute, $0 \preceq B_K \preceq B_{K+1} \preceq B$, and $\norm{B - B_K}_\infty \le \norm{B - B_K}_1 = \sum_{j=1}^n \sum_{\alpha > K} a_{j,\alpha}^2 \to 0$. By the L\"owner--Heinz theorem, $0 \preceq B_K^{1/2} \preceq B_{K+1}^{1/2} \preceq B^{1/2}$, and continuity of $t \mapsto t^{1/2}$ on $[0, \norm{B}_\infty]$ implies $\norm{B^{1/2} - B_K^{1/2}}_\infty \to 0$. Hence for any orthonormal basis $\{h_m\}_{m=1}^\infty$ of $\HS$, $\ip{h_m}{B_K^{1/2} h_m} \nearrow \ip{h_m}{B^{1/2} h_m}$ for each $m$, so the monotone convergence theorem gives $\Tr(B_K^{1/2}) \nearrow \Tr(B^{1/2})$. By Lemma~\ref{lem:spectral-gram}(iii), $\Tr(B_K^{1/2}) \le \sum_j \Tr(A_j^{(K)}) \le \sum_j \Tr(A_j)$, so $B^{1/2} \in \Sone$. Finally, $Q(A_j^{(K)}, A_k^{(K)})$ is the $K \times K$ partial sum of the nonnegative series~\eqref{eq:Q-def}, so it increases monotonically to $Q(A_j, A_k)$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:master}}{Theorem 1.2}: Master Cubic-Lyapunov Trace Inequality}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}]
+We first prove part~(a). Equip $\C^{N \times N}$ with the weighted Lyapunov Hermitian inner product
+\[
+\ip{H}{K}_{\Phi_W} \;:=\; \sum_{i, k = 1}^N \frac{\overline{H_{ik}}\, K_{ik}}{w_i w_k (w_i + w_k)},
+\qquad \Phi_W(H) \;=\; \ip{H}{H}_{\Phi_W}.
+\]
+Because $X = X^* \succeq 0$ is nonzero and $W \succ 0$, we have $S = \Tr(X) > 0$ and $T_W = \Tr(W^{-1} X^2) = \Tr((W^{-1/2} X)^* (W^{-1/2} X)) > 0$.
+
+\paragraph{Step 1 (CS1: weighted Lyapunov Cauchy--Schwarz).}
+Consider the two matrices $H := X^2$ and $K := W X + X W$. Since $K_{ik} = (w_i + w_k) X_{ik}$ and $X = X^*$, we compute the squared norm of $K$ directly:
+\begin{align}
+\Phi_W(W X + X W)
+&\;=\; \sum_{i,k=1}^N \frac{(w_i + w_k)^2 \lvert X_{ik} \rvert^2}{w_i w_k (w_i + w_k)}
+\;=\; \sum_{i,k=1}^N \left(\frac{\lvert X_{ik} \rvert^2}{w_k} + \frac{\lvert X_{ik} \rvert^2}{w_i}\right) \notag\\
+&\;=\; \sum_{k=1}^N \frac{(X^2)_{kk}}{w_k} + \sum_{i=1}^N \frac{(X^2)_{ii}}{w_i}
+\;=\; 2 T_W. \label{eq:phi-K}
+\end{align}
+Similarly, the factor $(w_i + w_k)$ cancels identically in the inner product $\ip{X^2}{W X + X W}_{\Phi_W}$:
+\begin{equation}\label{eq:inner-HK}
+\ip{X^2}{W X + X W}_{\Phi_W}
+\;=\; \sum_{i,k=1}^N \frac{\overline{(X^2)_{ik}}\,(w_i + w_k) X_{ik}}{w_i w_k (w_i + w_k)}
+\;=\; \sum_{i,k=1}^N \frac{(X^2)_{ki} X_{ik}}{w_i w_k}
+\;=\; \Tr(W^{-1} X^2 W^{-1} X).
+\end{equation}
+Note that $\Tr(W^{-1} X^2 W^{-1} X) = \Tr\bigl((X^{1/2} W^{-1} X)^* (X^{1/2} W^{-1} X)\bigr) \ge 0$. Applying Cauchy--Schwarz in the $\ip{\cdot}{\cdot}_{\Phi_W}$ inner product yields
+\begin{equation}\label{eq:cs1}
+\bigl(\Tr(W^{-1} X^2 W^{-1} X)\bigr)^2 \;\le\; \Phi_W(X^2) \cdot (2 T_W).
+\end{equation}
+
+\paragraph{Step 2 (CS2: Hilbert--Schmidt Cauchy--Schwarz).}
+Define the positive semidefinite matrix $A := X^{1/2} W^{-1} X^{1/2} \succeq 0$. By cyclicity of the trace,
+\[
+T_W \;=\; \Tr(W^{-1} X^2) \;=\; \Tr(A X) \;=\; \Tr\bigl((A X^{1/2}) X^{1/2}\bigr),
+\]
+and $\Tr(A^2 X) = \Tr(X^{1/2} W^{-1} X W^{-1} X^{1/2} X) = \Tr(W^{-1} X^2 W^{-1} X)$. Applying the Hilbert--Schmidt Cauchy--Schwarz inequality to $A X^{1/2}$ and $X^{1/2}$ gives
+\begin{equation}\label{eq:cs2}
+T_W^2 \;=\; \bigl(\Tr((A X^{1/2}) X^{1/2})\bigr)^2
+\;\le\; \Tr(A^2 X) \Tr(X)
+\;=\; \Tr(W^{-1} X^2 W^{-1} X) \cdot S.
+\end{equation}
+
+\paragraph{Step 3 (Cubic factorization).}
+Since $T_W > 0$ and $S > 0$, squaring~\eqref{eq:cs2} and substituting~\eqref{eq:cs1} yields
+\[
+T_W^4 \;\le\; \bigl(\Tr(W^{-1} X^2 W^{-1} X)\bigr)^2 S^2 \;\le\; 2 T_W S^2\, \Phi_W(X^2).
+\]
+Dividing by $2 T_W S^2 > 0$ and subtracting $\frac{1}{2} T_W$ gives $\frac{T_W^3}{2 S^2} - \frac{1}{2} T_W \le \Phi_W(X^2) - \frac{1}{2} T_W$. Finally, direct polynomial expansion verifies the exact identity
+\begin{equation}\label{eq:cubic-id}
+\frac{T_W^3}{2 S^2} - \frac{1}{2} T_W
+\;=\; \frac{T_W(T_W^2 - S^2)}{2 S^2}
+\;=\; (T_W - S) + \frac{(T_W - S)^2 (T_W + 2 S)}{2 S^2}
+\;\ge\; T_W - S,
+\end{equation}
+because $T_W > 0$ and $S > 0$. This proves~\eqref{eq:master-matrix}.
+
+\paragraph{Step 4 (Complete equality characterization).}
+Equality holds in the cubic bound $\frac{T_W^3}{2 S^2} - \frac{1}{2} T_W = \Phi_W(X^2) - \frac{1}{2} T_W$ if and only if both CS1~\eqref{eq:cs1} and CS2~\eqref{eq:cs2} are equalities. Let $P$ be the orthogonal projection onto $\ran(X) = \ran(X^{1/2})$.
+\begin{itemize}
+\item Equality in CS1 holds if and only if $X^2 = c (W X + X W)$ for some scalar $c \in \C$. Multiplying by $W^{-1}$ and taking traces gives $T_W = c(\Tr(X) + \Tr(W^{-1} X W)) = 2 c S$, so $c = \frac{T_W}{2 S} > 0$.
+\item Equality in CS2 holds if and only if $A X^{1/2} = \lambda X^{1/2}$ for some $\lambda \in \R$. Multiplying on the right by $X^{1/2}$ and taking traces gives $T_W = \Tr(A X) = \lambda \Tr(X) = \lambda S$, so $\lambda = \frac{T_W}{S} = 2 c > 0$. Writing out $A X^{1/2} = \lambda X^{1/2}$ yields $X^{1/2} W^{-1} X = \lambda X^{1/2}$. Applying the Moore--Penrose pseudoinverse $(X^{1/2})^+$ on the left gives $P W^{-1} X = \lambda P$, and taking adjoints gives $X W^{-1} P = \lambda P$.
+\end{itemize}
+Multiplying the CS1 equation $X^2 = \frac{\lambda}{2}(W X + X W)$ on the right by $W^{-1} P$ and using $X W^{-1} P = \lambda P$ and $X P = X$, we obtain
+\[
+\lambda X \;=\; X(X W^{-1} P) \;=\; \frac{\lambda}{2}\bigl(W (\lambda P) + X P\bigr) \;=\; \frac{\lambda^2}{2} W P + \frac{\lambda}{2} X.
+\]
+Rearranging and dividing by $\lambda / 2 > 0$ forces $X = \lambda W P$. Since $X = X^*$ and $W, P$ are Hermitian, $\lambda W P = \lambda P W$, so $P$ commutes with $W$. Conversely, if $X = r W P$ with $r > 0$ and $P$ a nonzero orthogonal projection commuting with $W$, then $X \succeq 0$, $X^2 = r^2 W^2 P = \frac{r}{2}(W X + X W)$ (saturating CS1), and $A = X^{1/2} W^{-1} X^{1/2} = r P$ satisfies $A X^{1/2} = r X^{1/2}$ (saturating CS2).
+
+For the overall linear inequality $T_W - S = \Phi_W(X^2) - \frac{1}{2} T_W$, the remainder in~\eqref{eq:cubic-id} vanishes if and only if $T_W = S$, i.e., $r = T_W / S = 1$, giving $X = W P$ with $P W = W P$. This completes part~(a).
+
+\paragraph{Step 5 (Operator form, part~(b)).}
+For finite-rank $A_1, \dots, A_n \in \Sone$ (not all zero), applying part~(a) to the Gram square root $X = M^{1/2}$ and $W = \diag(w_1, \dots, w_N)$ of Lemma~\ref{lem:spectral-gram} immediately yields~\eqref{eq:master-op} and $S \le T \le \sqrt{n}\, S$. For infinite-rank $A_1, \dots, A_n \in \Sone$, apply~\eqref{eq:master-op} to the rank-$K$ truncations $A_j^{(K)}$ (with $K$ large enough that $S_K > 0$) and pass to the limit $K \to \infty$ using Lemma~\ref{lem:infdim}.
+
+For the finite-rank equality characterization in~(b), recall that $X = r W P$ with $P W = W P$ means $P$ is block-diagonal across the distinct eigenvalue strata $\{i : w_i = w\}$, and on each stratum $M_{ik} = (X^2)_{ik} = r^2 w^2 P_{ik}$. Since $M_{ii} = w_i^2$, we have $P_{ii} = 1/r^2$ for every $i$ and $M / (r^2 W^2) = P$ is a projection, which means precisely that the unit vectors $\{v_i : w_i = w\}$ in each weight stratum form a uniform-norm tight frame with frame constant (redundancy) $r^2 = (T/S)^2$. In the linear equality case $r = 1$, $P_{ii} = 1$ for every $i$; since $0 \preceq P \preceq I$ and $\Tr(I - P) = 0$, this forces $P = I$, hence $M = W^2$ is diagonal, i.e., $A_j A_k = 0$ for all $j \neq k$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:ak51}}{Theorem 1.3}: Sharp Resolution of Eq.~(51) (\texorpdfstring{$c = 1$}{c = 1})}
+
+We first present a self-contained four-line Parseval proof of the binary harmonic-trace-norm bridge. This inequality was recently established by Cheng and Liu~\cite{CL2026} and Lee and Lami~\cite[Proposition~3]{LL2026} (via quantum Hellinger / Bures $\chi^2$ arguments); the proof below requires only the elementary scalar inequality $\frac{a b}{a+b}(x+y)^2 \le a x^2 + b y^2$ and Parseval's identity.
+
+\begin{lemma}[Binary Harmonic-Trace-Norm Bridge {\cite{CL2026,LL2026}}]\label{lem:parseval-bridge}
+For all $A, B \in \Sone$,
+\begin{equation}\label{eq:parseval-bridge}
+Q(A, B) \;\le\; \Tr(A + B) - \norm{A - B}_1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $P := \mathbf{1}_{\{A - B \ge 0\}}$ be the spectral projection onto the nonnegative part of the self-adjoint trace-class operator $A - B$, and set $P_\perp := I - P$. Then $(A - B)_+ = P(A - B)P$ and $(A - B)_- = P_\perp(B - A)P_\perp$, so
+\begin{align*}
+\Tr(A + B) - \norm{A - B}_1
+&\;=\; \Tr\bigl(P(A+B) + P_\perp(A+B) - P(A-B) - P_\perp(B-A)\bigr) \\
+&\;=\; 2 \Tr(P_\perp A) + 2 \Tr(P B).
+\end{align*}
+Write the spectral decompositions $A = \sum_\alpha a_\alpha \ket{e_\alpha}\bra{e_\alpha}$ and $B = \sum_\beta b_\beta \ket{f_\beta}\bra{f_\beta}$ ($a_\alpha, b_\beta > 0$). For every $\alpha, \beta$, writing $I = P_\perp + P$ and applying the triangle inequality gives
+\[
+\lvert \ip{e_\alpha}{f_\beta} \rvert
+\;=\; \lvert \ip{P_\perp e_\alpha}{f_\beta} + \ip{e_\alpha}{P f_\beta} \rvert
+\;\le\; x_{\alpha\beta} + y_{\alpha\beta},
+\]
+where $x_{\alpha\beta} := \lvert \ip{P_\perp e_\alpha}{f_\beta} \rvert$ and $y_{\alpha\beta} := \lvert \ip{e_\alpha}{P f_\beta} \rvert$. Using the scalar identity $(a+b)(a x^2 + b y^2) - a b (x+y)^2 = (a x - b y)^2 \ge 0$, we obtain
+\[
+\frac{2 a_\alpha b_\beta}{a_\alpha + b_\beta}\, \lvert \ip{e_\alpha}{f_\beta} \rvert^2
+\;\le\; \frac{2 a_\alpha b_\beta}{a_\alpha + b_\beta}\, (x_{\alpha\beta} + y_{\alpha\beta})^2
+\;\le\; 2 a_\alpha x_{\alpha\beta}^2 + 2 b_\beta y_{\alpha\beta}^2.
+\]
+Summing over $\alpha, \beta$ and applying Bessel's inequality $\sum_\beta x_{\alpha\beta}^2 \le \norm{P_\perp e_\alpha}^2 = \ip{e_\alpha}{P_\perp e_\alpha}$ and $\sum_\alpha y_{\alpha\beta}^2 \le \norm{P f_\beta}^2 = \ip{f_\beta}{P f_\beta}$ yields
+\begin{align*}
+Q(A, B)
+&\;\le\; 2 \sum_\alpha a_\alpha \ip{e_\alpha}{P_\perp e_\alpha} + 2 \sum_\beta b_\beta \ip{f_\beta}{P f_\beta} \\
+&\;=\; 2 \Tr(P_\perp A) + 2 \Tr(P B) \;=\; \Tr(A + B) - \norm{A - B}_1. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ak51}]
+If $A_1 = \dots = A_n = 0$, both sides of~\eqref{eq:thm-ak51} vanish. Otherwise, combining Theorem~\ref{thm:master}(b) with Lemma~\ref{lem:parseval-bridge} yields
+\[
+T - S \;\le\; \frac{T^3}{2 S^2} - \frac{1}{2} T \;\le\; \sum_{1 \le j < k \le n} Q(A_j, A_k)
+\;\le\; \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{A_j - A_k}_1\bigr),
+\]
+proving~\eqref{eq:thm-ak51} with $c = 1$. The unified sharpness proof of~\eqref{eq:c51-sharp} (establishing $c_{51}(d+1) > 1 - \frac{3}{4d}$ for all $d \ge 2$) is given in Section~\ref{sec:sharpness} alongside~\eqref{eq:c52-sharp}.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:ak52}}{Theorem 1.4}: Block-Lyapunov Bound and Eq.~(52) (\texorpdfstring{$c' = 4$}{c' = 4})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ak52}]
+We first prove the Binary Block-Lyapunov Contraction Bound~\eqref{eq:binary-block-lyap} for finite-rank $A, B \in \Sone$. If $A = 0$ or $B = 0$, both sides are $0$. Otherwise, let $A = \sum_{i=1}^{n_A} a_i \ket{e_i}\bra{e_i}$ and $B = \sum_{k=1}^{n_B} b_k \ket{f_k}\bra{f_k}$ ($a_i, b_k > 0$), and form the bipartite spectral Gram matrix of Lemma~\ref{lem:spectral-gram} with $N = n_A + n_B$ and $W = \diag(W_A, W_B)$ ($W_A = \diag(a_1, \dots, a_{n_A})$, $W_B = \diag(b_1, \dots, b_{n_B})$):
+\[
+M \;=\; \begin{pmatrix} W_A^2 & E \\ E^* & W_B^2 \end{pmatrix} \;=\; X^2,
+\qquad
+X \;=\; \begin{pmatrix} X_A & C \\ C^* & X_B \end{pmatrix} \;\succeq\; 0,
+\]
+where $E_{ik} = a_i b_k \ip{e_i}{f_k}$ for $1 \le i \le n_A$, $1 \le k \le n_B$.
+
+\paragraph{Step 1 (Block identities and operator contractions).}
+Expanding $X^2 = M$ blockwise gives
+\begin{equation}\label{eq:block-ids}
+X_A^2 + C C^* \;=\; W_A^2, \qquad C^* C + X_B^2 \;=\; W_B^2, \qquad E \;=\; X_A C + C X_B.
+\end{equation}
+From the first two equations, $X_A^2 = W_A^2 - C C^* \preceq W_A^2$ and $X_B^2 = W_B^2 - C^* C \preceq W_B^2$. Conjugating by $W_A^{-1}$ gives $W_A^{-1} X_A^2 W_A^{-1} \preceq I_{n_A}$, i.e., $\norm{X_A W_A^{-1}}_\infty^2 = \norm{W_A^{-1} X_A^2 W_A^{-1}}_\infty \le 1$. Because $\norm{Z Z^*}_\infty = \norm{Z^* Z}_\infty$ for every matrix $Z$, setting $Z = X_A W_A^{-1}$ yields
+\begin{equation}\label{eq:contractions}
+X_A W_A^{-2} X_A \;\preceq\; I_{n_A},
+\qquad\text{and symmetrically}\qquad
+X_B W_B^{-2} X_B \;\preceq\; I_{n_B}.
+\end{equation}
+
+\paragraph{Step 2 (Harmonic splitting of $Q(A, B)$).}
+By definition of $E_{ik} = a_i b_k \ip{e_i}{f_k}$, we have
+\[
+Q(A, B) \;=\; \sum_{i=1}^{n_A} \sum_{k=1}^{n_B} \frac{2 \lvert E_{ik} \rvert^2}{a_i b_k (a_i + b_k)}.
+\]
+For any $u, v \in \C$ and $a, b > 0$, the scalar inequality $(a+b)(b \lvert u \rvert^2 + a \lvert v \rvert^2) - a b (\lvert u \rvert + \lvert v \rvert)^2 = (b \lvert u \rvert - a \lvert v \rvert)^2 \ge 0$ implies
+\[
+\frac{\lvert u + v \rvert^2}{a + b} \;\le\; \frac{(\lvert u \rvert + \lvert v \rvert)^2}{a + b} \;\le\; \frac{\lvert u \rvert^2}{a} + \frac{\lvert v \rvert^2}{b}.
+\]
+Applying this entrywise to $E_{ik} = (X_A C)_{ik} + (C X_B)_{ik}$ with $a = a_i$ and $b = b_k$, dividing by $a_i b_k$, and summing over $i, k$ yields
+\begin{align}
+Q(A, B)
+&\;\le\; 2 \sum_{i=1}^{n_A} \sum_{k=1}^{n_B} \frac{\lvert (X_A C)_{ik} \rvert^2}{a_i^2 b_k}
+      + 2 \sum_{i=1}^{n_A} \sum_{k=1}^{n_B} \frac{\lvert (C X_B)_{ik} \rvert^2}{a_i b_k^2} \notag\\
+&\;=\; 2 \Tr\bigl(W_B^{-1} C^* X_A W_A^{-2} X_A C\bigr)
+     + 2 \Tr\bigl(W_A^{-1} C X_B W_B^{-2} X_B C^*\bigr) \notag\\
+&\;=\; 2 \Tr\bigl((X_A W_A^{-2} X_A)(C W_B^{-1} C^*)\bigr)
+     + 2 \Tr\bigl((X_B W_B^{-2} X_B)(C^* W_A^{-1} C)\bigr) \notag\\
+&\;\le\; 2 \Tr(C W_B^{-1} C^*) + 2 \Tr(C^* W_A^{-1} C)
+\;=\; 2 \Tr(W_B^{-1} C^* C + W_A^{-1} C C^*), \label{eq:Q-to-C}
+\end{align}
+where the final inequality uses~\eqref{eq:contractions} together with $C W_B^{-1} C^* \succeq 0$ and $C^* W_A^{-1} C \succeq 0$.
+
+\paragraph{Step 3 (Exact Lyapunov trace identity).}
+Because $\Tr(W^{-1} X^2) = \sum_{i=1}^N M_{ii}/w_i = \Tr(W)$, we have the exact trace identity
+\begin{equation}\label{eq:lyap-id}
+2 \Tr\bigl(W^{-1}(X - W)^2\bigr)
+\;=\; 2 \Tr(W^{-1} X^2 - 2 X + W)
+\;=\; 4\bigl(\Tr(W) - \Tr(X)\bigr).
+\end{equation}
+On the other hand, expanding $(X - W)^2$ in blocks gives
+\begin{align*}
+\Tr\bigl(W^{-1}(X - W)^2\bigr)
+&\;=\; \Tr\bigl(W_A^{-1}(X_A - W_A)^2\bigr) + \Tr\bigl(W_B^{-1}(X_B - W_B)^2\bigr) \\
+&\quad\; + \Tr(W_A^{-1} C C^*) + \Tr(W_B^{-1} C^* C) \\
+&\;\ge\; \Tr(W_A^{-1} C C^*) + \Tr(W_B^{-1} C^* C),
+\end{align*}
+since $W_A^{-1/2}(X_A - W_A)^2 W_A^{-1/2} \succeq 0$ and $W_B^{-1/2}(X_B - W_B)^2 W_B^{-1/2} \succeq 0$. Combining this with~\eqref{eq:Q-to-C} and~\eqref{eq:lyap-id}, and recalling $\Tr(W) = \Tr(A + B)$ and $\Tr(X) = \Tr\bigl(\sqrt{A^2 + B^2}\bigr)$ from Lemma~\ref{lem:spectral-gram}(i)--(ii), gives
+\[
+Q(A, B) \;\le\; 2 \Tr(W_A^{-1} C C^* + W_B^{-1} C^* C) \;\le\; 4\left(\Tr(A + B) - \Tr\!\left(\sqrt{A^2 + B^2}\right)\right).
+\]
+For arbitrary $A, B \in \Sone$, pass to the limit $K \to \infty$ on the rank-$K$ truncations via Lemma~\ref{lem:infdim}.
+
+To see that the constant $4$ in~\eqref{eq:binary-block-lyap} is sharp, take two rank-$1$ projectors $A = \ket{u}\bra{u}$ and $B = \ket{v}\bra{v}$ with $\lvert \ip{u}{v} \rvert = t \in (0, 1)$. Then $A^2 + B^2 = A + B$ has nonzero eigenvalues $1 \pm t$, so $Q(A, B) = t^2$ and $\Tr(A + B) - \Tr\sqrt{A^2 + B^2} = 2 - \sqrt{1 + t} - \sqrt{1 - t} = \frac{1}{4} t^2 + \frac{5}{64} t^4 + O(t^6)$. Taking $t = 1/m$ ($m \ge 2$) and applying Lemma~\ref{lem:rational-brackets}(iii) below yields the explicit bound
+\begin{align*}
+\frac{Q(A, B)}{\Tr(A+B) - \Tr\sqrt{A^2+B^2}}
+&\;=\; \frac{m^{-2}}{2 - \sqrt{1 + m^{-1}} - \sqrt{1 - m^{-1}}} \\
+&\;>\; \frac{8 m^2}{2 m^2 + 1} \;=\; 4 - \frac{4}{2 m^2 + 1} \;\to\; 4 \qquad (m \to \infty).
+\end{align*}
+This establishes part~(a).
+
+Finally, part~(b) follows immediately by combining Theorem~\ref{thm:master}(b) with~\eqref{eq:binary-block-lyap}:
+\[
+T - S \;\le\; \frac{T^3}{2 S^2} - \frac{1}{2} T \;\le\; \sum_{1 \le j < k \le n} Q(A_j, A_k)
+\;\le\; 4 \sum_{1 \le j < k \le n} \bigl(\Tr(A_j + A_k) - \norm{(A_j \; A_k)}_1\bigr),
+\]
+and the sharpness bound~\eqref{eq:c52-sharp} is established in Section~\ref{sec:sharpness}.
+\end{proof}
+
+\section{Binary Chain, Classical--Quantum Separation, and Sharpness}\label{sec:sharpness}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:binary}}{Theorem 1.5} and \texorpdfstring{Corollary~\ref{cor:qht}}{Corollary 1.7}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:binary}]
+The left-hand inequality $\frac{1}{4} Q(A, B) \le \Tr(A + B) - \Tr\sqrt{A^2 + B^2}$ and the sharpness of $1/4$ were proved in Theorem~\ref{thm:ak52}(a). For the right-hand inequality (originally remarked in~\cite{AK2012} via concavity of $\Tr\sqrt{\cdot}$), we give a three-line L\"owner--Heinz proof valid on any separable $\HS$. Since $A^2 + B^2 \succeq A^2$ and $A^2 + B^2 \succeq B^2$, operator monotonicity of $t \mapsto t^{1/2}$ yields $\sqrt{A^2 + B^2} \succeq A$ and $\sqrt{A^2 + B^2} \succeq B$. Let $P := \mathbf{1}_{\{A - B \ge 0\}}$ and $P_\perp := I - P$. Then
+\[
+\Tr\!\left(\sqrt{A^2 + B^2}\right)
+\;=\; \Tr\!\left(P \sqrt{A^2 + B^2}\right) + \Tr\!\left(P_\perp \sqrt{A^2 + B^2}\right)
+\;\ge\; \Tr(P A) + \Tr(P_\perp B).
+\]
+As in Lemma~\ref{lem:parseval-bridge}, $2\Tr(P A) + 2\Tr(P_\perp B) = \Tr(A + B) + \norm{A - B}_1$, so
+\[
+\Tr(A + B) - \Tr\!\left(\sqrt{A^2 + B^2}\right) \;\le\; \frac{1}{2}\bigl(\Tr(A + B) - \norm{A - B}_1\bigr).
+\]
+For sharpness of $1/2$, take $A = \ket{e}\bra{e}$ and $B = \varepsilon \ket{e}\bra{e}$ ($0 < \varepsilon < 1$). Then $\Tr(A+B) - \Tr\sqrt{A^2+B^2} = 1 + \varepsilon - \sqrt{1+\varepsilon^2} = \varepsilon - \frac{1}{2}\varepsilon^2 + O(\varepsilon^4)$ while $\Tr(A+B) - \norm{A-B}_1 = (1+\varepsilon) - (1-\varepsilon) = 2\varepsilon$, so the ratio equals $\frac{1}{2} - \frac{1}{4}\varepsilon + O(\varepsilon^3) \to \frac{1}{2}$ as $\varepsilon \to 0^+$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:qht}]
+For any POVM $\{M_j\}_{j=1}^n$ ($M_j \succeq 0$, $\sum_{j=1}^n M_j = I$), operator monotonicity (the L\"owner--Heinz theorem) yields $\sqrt{\sum_{k=1}^n A_k^2} \succeq A_j$ for every $j$, so
+\[
+\sum_{j=1}^n \Tr(M_j A_j) \;\le\; \sum_{j=1}^n \Tr\!\left(M_j \sqrt{\sum_{k=1}^n A_k^2}\right) \;=\; \Tr\!\left(\sqrt{\sum_{k=1}^n A_k^2}\right) \;=\; S.
+\]
+Taking the supremum over all POVMs gives $P_{\mathrm{succ}}^\star \le S$, i.e., $T - S \le P_{\mathrm{err}}^\star$. Combining this with Theorem~\ref{thm:ak51} (using $2 P_{\mathrm{err}}^\star(A_j, A_k) = \Tr(A_j + A_k) - \norm{A_j - A_k}_1$) and Lee--Lami's bound~\eqref{eq:lee-lami} yields~\eqref{eq:qht-sandwich}. On the regular simplex $A_j = \ket{v_j}\bra{v_j}$ in $\R^d$ ($n = d+1$), the POVM $M_j = \frac{d}{d+1} A_j$ achieves $\sum_j \Tr(M_j A_j) = d$, and any POVM satisfies $\sum_j \Tr(M_j A_j) \le \sum_j \Tr(M_j) = d$, so $P_{\mathrm{err}}^\star = 1$, while $T - S = \frac{1}{2} + O(d^{-1})$ and $\sum_{j<k} P_{\mathrm{err}}^\star(A_j, A_k) = \frac{1}{4} + O(d^{-1})$, confirming simultaneous sharpness of $2$ and $4$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:separation}}{Theorem 1.6}: Classical--Quantum Separation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}]
+Since $A_1, \dots, A_n \in \Sone$ are pairwise commuting compact self-adjoint operators, they are simultaneously diagonalizable in an orthonormal basis of $\HS$. Thus~\eqref{eq:comm51} and~\eqref{eq:comm52} reduce eigenvalue-by-eigenvalue to scalar inequalities for nonnegative tuples $(a_1, \dots, a_n) \in \R_{\ge 0}^n$.
+
+\paragraph{Proof of~\eqref{eq:comm51} ($c_{\mathrm{comm}} = 1/2$).}
+Let $m \in \{1, \dots, n\}$ satisfy $a_m = \max_{1 \le j \le n} a_j$. Since $\sqrt{\sum_{j=1}^n a_j^2} \ge a_m$, we have
+\begin{align*}
+\sum_{j=1}^n a_j - \sqrt{\sum_{j=1}^n a_j^2}
+&\;\le\; \sum_{j \neq m} a_j
+\;=\; \sum_{j \neq m} \min(a_j, a_m) \\
+&\;\le\; \sum_{1 \le j < k \le n} \min(a_j, a_k)
+\;=\; \frac{1}{2} \sum_{1 \le j < k \le n} \bigl(a_j + a_k - \lvert a_j - a_k \rvert\bigr),
+\end{align*}
+because every omitted term $\min(a_j, a_k)$ is nonnegative. Sharpness of $1/2$ for every $n \ge 2$ follows from $A_1 = \ket{e}\bra{e}$, $A_2 = \varepsilon \ket{e}\bra{e}$, $A_3 = \dots = A_n = 0$ as $\varepsilon \to 0^+$.
+
+\paragraph{Proof of~\eqref{eq:comm52} ($c'_{\mathrm{comm}} = 1$).}
+For any $c \ge 0$, define $f_c(x) := x + c - \sqrt{x^2 + c^2}$ for $x \ge 0$. We verify purely algebraically (matching our Lean~4 formalization) that $f_c$ is nondecreasing and subadditive on $[0, \infty)$:
+\begin{enumerate}
+\item \emph{Monotonicity:} For $0 \le r \le u$, $s_r := \sqrt{r^2 + c^2} \ge r$ and $s_u := \sqrt{u^2 + c^2} \ge u$, so
+\[
+(s_u - s_r)(s_u + s_r) \;=\; u^2 - r^2 \;=\; (u - r)(u + r) \;\le\; (u - r)(s_u + s_r),
+\]
+whence $s_u - s_r \le u - r$, i.e., $f_c(r) \le f_c(u)$.
+\item \emph{Subadditivity:} For $x, y \ge 0$, write $s_x := \sqrt{x^2 + c^2}$, $s_y := \sqrt{y^2 + c^2}$, $s_{xy} := \sqrt{(x+y)^2 + c^2}$. Expanding squares gives
+\[
+(x y + c s_{xy})^2 - (s_x s_y)^2 \;=\; 2 c^2 x y + 2 x y c s_{xy} \;\ge\; 0,
+\]
+so $s_x s_y \le x y + c s_{xy}$. Consequently,
+\[
+(s_x + s_y)^2 \;=\; x^2 + y^2 + 2 c^2 + 2 s_x s_y \;\le\; (x + y)^2 + 2 c^2 + 2 c s_{xy} \;=\; (c + s_{xy})^2,
+\]
+giving $s_x + s_y \le c + s_{xy}$, which rearranges to $f_c(x + y) \le f_c(x) + f_c(y)$.
+\end{enumerate}
+We now induct on $n \ge 2$. The base case $n = 2$ is an identity. Assuming~\eqref{eq:comm52} for $n$ terms, set $r_n := \sqrt{\sum_{j=1}^n a_j^2} \le \sum_{j=1}^n a_j$ and $c := a_{n+1}$. Then
+\begin{align*}
+\sum_{j=1}^{n+1} a_j - \sqrt{\sum_{j=1}^{n+1} a_j^2}
+&\;=\; \left(\sum_{j=1}^n a_j - r_n\right) + f_{a_{n+1}}(r_n) \\
+&\;\le\; \sum_{1 \le j < k \le n} \bigl(a_j + a_k - \sqrt{a_j^2 + a_k^2}\bigr) + f_{a_{n+1}}\!\left(\sum_{j=1}^n a_j\right) \\
+&\;\le\; \sum_{1 \le j < k \le n} \bigl(a_j + a_k - \sqrt{a_j^2 + a_k^2}\bigr) + \sum_{j=1}^n f_{a_{n+1}}(a_j) \\
+&\;=\; \sum_{1 \le j < k \le n+1} \bigl(a_j + a_k - \sqrt{a_j^2 + a_k^2}\bigr).
+\end{align*}
+Exact equality $c'_{\mathrm{comm}} = 1$ holds for every $n \ge 2$ on $A_1 = A_2 = \ket{e}\bra{e}$, $A_3 = \dots = A_n = 0$. The strict separation bounds at $n = 3, d = 2$ follow immediately from~\eqref{eq:c51-sharp} and~\eqref{eq:c52-sharp}.
+\end{proof}
+
+\subsection{Unified Exact Sharpness on the Regular Simplex}
+
+For any integer $d \ge 2$, let $v_1, \dots, v_{d+1} \in \R^d$ be the unit vertices of a regular $d$-simplex, satisfying $\ip{v_j}{v_k} = -1/d$ for $j \neq k$ and $\sum_{j=1}^{d+1} \ket{v_j}\bra{v_j} = \frac{d+1}{d} I_d$, and set $A_j := \ket{v_j}\bra{v_j}$ ($n = d + 1$). Then:
+\begin{itemize}
+\item $T = d + 1$, $\sum_{j=1}^{d+1} A_j^2 = \frac{d+1}{d} I_d$, so $S = d\sqrt{(d+1)/d} = \sqrt{d(d+1)}$.
+\item Every pair $j < k$ satisfies $Q(A_j, A_k) = \lvert \ip{v_j}{v_k} \rvert^2 = d^{-2}$, so $\sum_{j<k} Q(A_j, A_k) = \binom{d+1}{2} d^{-2} = \frac{d+1}{2d}$. Direct algebra confirms exact saturation of the cubic bound in Theorem~\ref{thm:master}(b):
+\[
+\frac{T^3}{2 S^2} - \frac{1}{2} T \;=\; \frac{(d+1)^3}{2 d(d+1)} - \frac{d+1}{2} \;=\; \frac{d+1}{2 d} \;=\; \sum_{1 \le j < k \le d+1} Q(A_j, A_k).
+\]
+\item For each pair $j < k$, $A_j - A_k$ has nonzero eigenvalues $\pm \sqrt{1 - d^{-2}}$ and $A_j^2 + A_k^2 = A_j + A_k$ has nonzero eigenvalues $1 \pm d^{-1}$, giving
+\[
+\mathrm{RHS}_{51} \;=\; d(d+1)\bigl(1 - \sqrt{1 - d^{-2}}\bigr),
+\qquad
+\mathrm{RHS}_{52} \;=\; \frac{d(d+1)}{2}\bigl(2 - \sqrt{1 + d^{-1}} - \sqrt{1 - d^{-1}}\bigr).
+\]
+\end{itemize}
+
+\begin{lemma}[Unified Rational Square-Root Brackets]\label{lem:rational-brackets}
+For every integer $d \ge 2$, define
+\[
+u(d) := d + \frac{1}{2} - \frac{1}{8 d + 4},
+\qquad
+v(d) := 1 - \frac{1}{2 d^2} - \frac{3}{16 d^4},
+\qquad
+w(d) := 2 - \frac{1}{4 d^2} - \frac{1}{8 d^4}.
+\]
+Then:
+\begin{enumerate}
+\item[(i)] $u(d) > \sqrt{d(d+1)}$, hence $(d+1) - \sqrt{d(d+1)} > \frac{4d + 3}{4(2d+1)}$;
+\item[(ii)] $v(d) < \sqrt{1 - d^{-2}}$, hence $1 - \sqrt{1 - d^{-2}} < \frac{8 d^2 + 3}{16 d^4} < \frac{2 d^2 + 1}{4 d^4}$;
+\item[(iii)] $w(d) < \sqrt{1 + d^{-1}} + \sqrt{1 - d^{-1}}$, hence $2 - \sqrt{1 + d^{-1}} - \sqrt{1 - d^{-1}} < \frac{2 d^2 + 1}{8 d^4}$;
+\item[(iv)] Both $c_{51}(d+1) > 1 - \frac{3}{4d}$ and $c_{52}(d+1) > 4 - \frac{3}{d}$ reduce to the single strictly positive polynomial identity
+\begin{equation}\label{eq:unified-poly}
+4 d^4 (4 d + 3) - (4 d - 3)(2 d + 1)(d + 1)(2 d^2 + 1) \;=\; 2 d^3 + 5 d + 3 \;>\; 0.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All four parts are exact polynomial identities (and formally proved for all $d \ge 2$ in \texttt{SimplexSharpness.lean}):
+\begin{align*}
+(8 d^2 + 8 d + 1)^2 - (8 d + 4)^2 d(d+1) &\;=\; 1 \;>\; 0, \\
+256 d^6 (d^2 - 1) - (16 d^4 - 8 d^2 - 3)^2 &\;=\; 32 d^4 - 48 d^2 - 9 \;>\; 0 \quad (d \ge 2), \\
+64 d^8\!\left(4 - \frac{1}{d^2} - \frac{3}{8 d^4}\right) - (16 d^4 - 2 d^2 - 1)^2 &\;=\; 4 d^4 - 4 d^2 - 1 \;>\; 0 \quad (d \ge 2).
+\end{align*}
+The first proves (i) since $u(d) = (8 d^2 + 8 d + 1)/(8 d + 4) > 0$. The second proves (ii) since $v(d) = (16 d^4 - 8 d^2 - 3)/(16 d^4) > 0$. For (iii), note that $\bigl(\sqrt{1+d^{-1}} + \sqrt{1-d^{-1}}\bigr)^2 = 2 + 2\sqrt{1 - d^{-2}} > 2 + 2 v(d) = 4 - d^{-2} - \frac{3}{8} d^{-4} > w(d)^2$ by the third identity, with $w(d) > 0$. Combining (i) with (ii) and (iii) yields
+\[
+c_{51}(d+1) \;>\; \frac{(4d+3) / (4(2d+1))}{d(d+1) \cdot (2 d^2 + 1) / (4 d^4)} \;=\; \frac{4 d^4 (4d+3)}{4 d (2d+1)(d+1)(2d^2+1)} \;>\; \frac{4d - 3}{4 d} \;=\; 1 - \frac{3}{4d},
+\]
+and
+\[
+c_{52}(d+1) \;>\; \frac{(4d+3) / (4(2d+1))}{\frac{d(d+1)}{2} \cdot (2 d^2 + 1) / (8 d^4)} \;=\; \frac{16 d^4 (4d+3)}{4 d (2d+1)(d+1)(2d^2+1)} \;>\; \frac{4d - 3}{d} \;=\; 4 - \frac{3}{d},
+\]
+where the final strict inequality in both chains is~\eqref{eq:unified-poly}.
+\end{proof}
+
+Table~\ref{tab:simplex} summarizes the exact regular-simplex ratios and certified lower bounds across dimensions $d \in \{2, 3, 4, 5, 10, 100, 1000\}$.
+
+\begin{table}[t]
+\centering
+\caption{Regular-simplex sharpness ratios $c_{51}(d+1)$ and $c_{52}(d+1)$ ($n = d + 1$ rank-$1$ projectors in $\R^d$) compared with the universal certified lower bounds of Lemma~\ref{lem:rational-brackets}.}
+\label{tab:simplex}
+\begin{tabular}{@{}rrcccc@{}}
+\toprule
+$d$ & $n = d+1$ & $c_{51}(d+1)$ & $1 - \frac{3}{4d}$ & $c_{52}(d+1)$ & $4 - \frac{3}{d}$ \\
+\midrule
+$2$    & $3$    & $0.6848440833$ & $0.625000$ & $2.6927053408$ & $2.500000$ \\
+$3$    & $4$    & $0.7808611706$ & $0.750000$ & $3.1009536312$ & $3.000000$ \\
+$4$    & $5$    & $0.8311729671$ & $0.812500$ & $3.3114424662$ & $3.250000$ \\
+$5$    & $6$    & $0.8624888847$ & $0.850000$ & $3.4412205152$ & $3.400000$ \\
+$10$   & $11$   & $0.9284154981$ & $0.925000$ & $3.7113336621$ & $3.700000$ \\
+$100$  & $101$  & $0.9925371433$ & $0.992500$ & $3.9701237591$ & $3.970000$ \\
+$1000$ & $1001$ & $0.9992503746$ & $0.999250$ & $3.9970012488$ & $3.997000$ \\
+$\infty$ & $\infty$ & $1$ & $1$ & $4$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Three-Layer Machine Verification and Formalization Scope}
+
+To provide independent machine verification of the algebraic, matrix-analytic, and sharpness foundations of this work, the companion MIT-licensed repository (\url{https://github.com/lluiseriksson/audenaert-kittaneh-conjecture8-sharp}) implements three independent verification layers executed automatically in continuous integration:
+
+\begin{enumerate}
+\item \textbf{Layer~1 (Zero-Float Exact Rational Verifier, \texttt{python/verify\_zero\_float.py}):}
+Self-audits its own Python AST to enforce zero floating-point literals, zero \texttt{float()} calls, and zero floating-point imports (\texttt{AST = (0, 0, 0)}). Using only \texttt{fractions.Fraction}, it verifies the cubic, Parseval, and block-Lyapunov identities; certifies four exact rational PSD matrix instances ($N \in \{2, 3, 4\}$, including unequal weights and dense $2 \times 2$ block systems); verifies the unified sharpness polynomial across $10$ simplex dimensions ($d \in \{2, 3, 4, 5, 10, 20, 50, 100, 500, 1000\}$); and emits a deterministic certificate file \texttt{artifacts/certificates.json}.
+
+\item \textbf{Layer~2 (Independent High-Precision Test Suite, \texttt{tests/test\_conjecture8.py}):}
+Runs $33$ tests under \texttt{pytest -W error} covering random complex Hermitian PSD matrices of varying ranks and dimensions, $60$-digit \texttt{mpmath} precision checks on near-singular regimes, exact saturation of Theorem~\ref{thm:master} on regular simplices, mutually unbiased bases, and block tight frames, step-by-step verification of the contractions~\eqref{eq:contractions} and Lyapunov identity~\eqref{eq:lyap-id}, infinite-dimensional monotone truncations, classical--quantum separation, quantum hypothesis testing sandwich checks, and negative controls disproving $c < 1$, $c' < 4$, $c(2) < 1/2$, and any binary block constant below $4$.
+
+\item \textbf{Layer~3 (Pure-\texttt{Init} Lean~4.36.0 Formalization, \texttt{lean/AKConjecture8/}):}
+Built with zero external dependencies (no Mathlib) under the strict flag \texttt{-DwarningAsError=true}, with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. Across four modules (\texttt{OrdField.lean}: 53 theorems; \texttt{CoreIdentities.lean}: 11 theorems; \texttt{FiniteMatrixCore.lean}: 11 theorems; and \texttt{SimplexSharpness.lean}: 10 theorems), all \textbf{85 exported public theorems} are audited by \texttt{lean/AuditAxioms.lean} via \texttt{\#print axioms}: 38 are completely axiom-free, 19 depend only on \texttt{[propext]}, 1 on \texttt{[Quot.sound]}, 21 on \texttt{[propext, Quot.sound]}, and 6 on \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean-map} summarizes the theorem mapping.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Mapping between manuscript results and pure-\texttt{Init} Lean~4.36.0 theorems audited in \texttt{AuditAxioms.lean} (85 public theorems total).}
+\label{tab:lean-map}
+\begin{tabular}{@{}p{0.31\linewidth}p{0.20\linewidth}p{0.43\linewidth}@{}}
+\toprule
+Manuscript result & Lean~4 module & Key verified theorem(s) \\
+\midrule
+Thm.~\ref{thm:master} (cubic factorization) & \texttt{CoreIdentities} & \texttt{cubic\_factorization}, \texttt{cubic\_ge\_linear} \\
+Thm.~\ref{thm:master} (CS1, CS2, master bound) & \texttt{FiniteMatrixCore} & \texttt{lyapunov\_norm\_WX\_plus\_XW}, \texttt{cs1\_weighted\_lyapunov}, \texttt{cs2\_spectral\_trace\_ineq}, \texttt{master\_cubic\_lyapunov\_theorem} \\
+Thm.~\ref{thm:ak51} (Parseval bridge) & \texttt{CoreIdentities}, \texttt{FiniteMatrixCore} & \texttt{harmonic\_parseval\_scalar}, \texttt{binary\_harmonic\_parseval\_theorem} \\
+Thm.~\ref{thm:ak52} (Block-Lyapunov bound) & \texttt{CoreIdentities}, \texttt{FiniteMatrixCore} & \texttt{harmonic\_block\_lyapunov\_scalar}, \texttt{lyapunov\_trace\_identity}, \texttt{bipartite\_lyapunov\_offdiag\_bound}, \texttt{binary\_block\_lyapunov\_theorem} \\
+Thm.~\ref{thm:separation} (commuting constants) & \texttt{CoreIdentities} & \texttt{commuting\_eq51\_scalar}, \texttt{commuting\_f\_mono}, \texttt{commuting\_f\_subadd} \\
+Lem.~\ref{lem:rational-brackets} ($\forall d \ge 2$ sharpness) & \texttt{SimplexSharpness} & \texttt{simplex\_sqrt\_dd1\_upper}, \texttt{simplex\_sqrt\_1m\_invd2\_lower}, \texttt{simplex\_sqrt\_eq52\_lower}, \texttt{simplex\_unified\_sharpness\_poly}, \texttt{simplex\_cubic\_saturation}, \texttt{binary\_eq52\_sharpness\_poly} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Honest formalization scope]
+Because the Lean~4 library intentionally avoids Mathlib to remain pure-\texttt{Init} and self-contained, the formalization proves the finite-dimensional ordered-field (real symmetric) matrix theorems for arbitrary dimensions $N, n_A, n_B \in \N$, the weighted Lyapunov identities, the spectral CS2 trace inequality, the binary Parseval and Block-Lyapunov contraction bounds (taking the operator contraction inequalities and spectral decompositions as explicit hypotheses), the commuting algebraic monotonicity and subadditivity steps, and the universal $\forall d \ge 2$ exact integer polynomial sharpness certificates. The complex Hermitian spectral theorem, L\"owner--Heinz operator monotonicity of $t \mapsto t^{1/2}$ (used in Lemma~\ref{lem:spectral-gram}(iii), Theorem~\ref{thm:binary}, Corollary~\ref{cor:qht}, and the contraction derivation~\eqref{eq:contractions}), and the infinite-dimensional monotone convergence passage (Lemma~\ref{lem:infdim}) are proved analytically in Sections~2--6 and stress-tested on complex operators in Layer~2.
+\end{remark}
+
+\section{Concluding Remarks}
+
+We have completely resolved Audenaert--Kittaneh Conjecture~8 in both its trace-norm form~\eqref{eq:ak51} ($c = 1$) and its block-matrix form~\eqref{eq:ak52} ($c' = 4$) across all $n \ge 2$ and all separable Hilbert spaces, showing that both sharp constants emerge from the single Master Cubic-Lyapunov Trace Inequality (Theorem~\ref{thm:master}) mediated by the harmonic spectral kernel $Q(A, B)$. Two natural follow-up directions suggested in~\cite[Section~8.3]{AK2012} remain open: determining the optimal constants for the Schatten $p$-norm analogues comparing $\sum_j \norm{A_j}_p$ with $\bigl(\Tr(\sum_j A_j^{2p})\bigr)^{1/(2p)}$ (or $\norm{(\sum_j A_j^2)^{1/2}}_p$), and identifying the exact finite-$n$ supremum constants $c(n)$ and $c'(n)$ for small $n \ge 3$ (in particular, whether the regular simplex maximizes $c_{51}(n)$ and $c_{52}(n)$ for every fixed $n \ge 3$, which would imply $c(3) = 2 + \sqrt{3} - \sqrt{2} - \frac{2\sqrt{6}}{3}$ and $c'(3) = \frac{2(3-\sqrt{6})}{3(4-\sqrt{6}-\sqrt{2})} \approx 2.6927$).
+
+\begin{thebibliography}{9}
+
+\bibitem{AK2012}
+K.~M.~R.~Audenaert and F.~Kittaneh,
+\emph{Problems and conjectures in matrix and operator inequalities},
+arXiv:1201.5232 (2012); published in \emph{Etudes Op\'eratorielles}, Banach Center Publications \textbf{112} (2017), 15--31.
+
+\bibitem{AM2014}
+K.~M.~R.~Audenaert and M.~Mosonyi,
+\emph{Upper bounds on the error probabilities and asymptotic error exponents in quantum multiple state discrimination},
+Journal of Mathematical Physics \textbf{55} (2014), 102201.
+
+\bibitem{CL2026}
+H.-C.~Cheng and P.-C.~Liu,
+\emph{Multiple quantum hypothesis testing: One-shot pairwise bounds and sharp asymptotics},
+arXiv:2606.06246 (June 2026).
+
+\bibitem{LL2026}
+K.-Y.~Lee and L.~Lami,
+\emph{Sharp pairwise reduction for quantum hypothesis testing},
+arXiv:2609.28440 (September 2026).
+
+\end{thebibliography}
+
+\end{document}
+

@@ -1,0 +1,42 @@
+name: Verify Audenaert-Kittaneh Conjecture 8
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  layer1-and-layer2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Layer 2 scientific dependencies
+        run: python -m pip install --upgrade pip && pip install numpy scipy mpmath pytest
+      - name: Layer 1 - Zero-float exact rational verifier
+        run: |
+          python python/verify_zero_float.py
+          git diff --exit-code artifacts/certificates.json
+      - name: Layer 2 - Independent high-precision pytest suite
+        run: pytest -W error -v tests/test_conjecture8.py
+
+  layer3-lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Pure-Init Lean 4 library and audit axioms
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean -DwarningAsError=true AuditAxioms.lean > audit_out.txt
+          cat audit_out.txt
+          ! grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' audit_out.txt
+          ! grep -rnE '\bsorry\b|\badmit\b|\bnative_decide\b|^axiom\b' AKConjecture8/
+

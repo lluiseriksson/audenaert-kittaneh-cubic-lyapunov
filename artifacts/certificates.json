@@ -1,0 +1,274 @@
+{
+  "schema": "audenaert-kittaneh-conjecture8-zero-float-v1",
+  "ast_audit": {
+    "float_literals": 0,
+    "float_calls": 0,
+    "forbidden_imports": 0,
+    "passed": true
+  },
+  "scalar_identities": {
+    "cubic_identity_verified": true,
+    "harmonic_parseval_identity_verified": true,
+    "block_lyapunov_cs_identity_verified": true
+  },
+  "exact_rational_matrix_instances": [
+    {
+      "name": "2x2_equal_weights",
+      "N": 2,
+      "weights": [
+        "5",
+        "5"
+      ],
+      "T": "10",
+      "S": "8",
+      "Phi_W_off": "576/125",
+      "cubic_lb": "45/16",
+      "T_minus_S": "2",
+      "cs1_gap": "1764/625",
+      "cs2_gap": "252/25",
+      "bipartite_Q_ab": "576/125",
+      "bipartite_off_energy": "36/5",
+      "bipartite_4_T_minus_S": "8"
+    },
+    {
+      "name": "2x2_unequal_weights_13_37",
+      "N": 2,
+      "weights": [
+        "13",
+        "37"
+      ],
+      "T": "50",
+      "S": "40",
+      "Phi_W_off": "9216/481",
+      "cubic_lb": "225/16",
+      "T_minus_S": "10",
+      "cs1_gap": "75514500/231361",
+      "cs2_gap": "27900/481",
+      "bipartite_Q_ab": "9216/481",
+      "bipartite_off_energy": "14400/481",
+      "bipartite_4_T_minus_S": "40"
+    },
+    {
+      "name": "3x3_distinct_weights_6_9_3",
+      "N": 3,
+      "weights": [
+        "6",
+        "9",
+        "3"
+      ],
+      "T": "18",
+      "S": "14",
+      "Phi_W_off": "34/3",
+      "cubic_lb": "288/49",
+      "T_minus_S": "4",
+      "cs1_gap": "29528/729",
+      "cs2_gap": "1192/27"
+    },
+    {
+      "name": "4x4_dense_bipartite_2x2_blocks",
+      "N": 4,
+      "weights": [
+        "25",
+        "25",
+        "25",
+        "25"
+      ],
+      "T": "100",
+      "S": "88",
+      "Phi_W_off": "472896/15625",
+      "cubic_lb": "3525/242",
+      "T_minus_S": "12",
+      "cs1_gap": "232818384/390625",
+      "cs2_gap": "587952/625",
+      "bipartite_Q_ab": "472896/15625",
+      "bipartite_off_energy": "1096/25",
+      "bipartite_4_T_minus_S": "48"
+    }
+  ],
+  "regular_simplex_sharpness": {
+    "simplex_table": [
+      {
+        "d": 2,
+        "n": 3,
+        "Q_sum_exact": "3/4",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.6848440833",
+          "0.6848440834"
+        ],
+        "c52_dec_bracket": [
+          "2.6927053408",
+          "2.6927053409"
+        ],
+        "cQ_dec_bracket": [
+          "0.7340136762",
+          "0.7340136763"
+        ]
+      },
+      {
+        "d": 3,
+        "n": 4,
+        "Q_sum_exact": "2/3",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.7808611706",
+          "0.7808611707"
+        ],
+        "c52_dec_bracket": [
+          "3.1009536313",
+          "3.1009536314"
+        ],
+        "cQ_dec_bracket": [
+          "0.8038475772",
+          "0.8038475773"
+        ]
+      },
+      {
+        "d": 4,
+        "n": 5,
+        "Q_sum_exact": "5/8",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.8311729670",
+          "0.8311729671"
+        ],
+        "c52_dec_bracket": [
+          "3.3114424662",
+          "3.3114424663"
+        ],
+        "cQ_dec_bracket": [
+          "0.8445824720",
+          "0.8445824721"
+        ]
+      },
+      {
+        "d": 5,
+        "n": 6,
+        "Q_sum_exact": "3/5",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.8624888846",
+          "0.8624888847"
+        ],
+        "c52_dec_bracket": [
+          "3.4412205152",
+          "3.4412205153"
+        ],
+        "cQ_dec_bracket": [
+          "0.8712907082",
+          "0.8712907083"
+        ]
+      },
+      {
+        "d": 6,
+        "n": 7,
+        "Q_sum_exact": "7/12",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.8839336094",
+          "0.8839336095"
+        ],
+        "c52_dec_bracket": [
+          "3.5295419337",
+          "3.5295419338"
+        ],
+        "cQ_dec_bracket": [
+          "0.8901588027",
+          "0.8901588028"
+        ]
+      },
+      {
+        "d": 8,
+        "n": 9,
+        "Q_sum_exact": "9/16",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.9114668269",
+          "0.9114668270"
+        ],
+        "c52_dec_bracket": [
+          "3.6422893617",
+          "3.6422893618"
+        ],
+        "cQ_dec_bracket": [
+          "0.9150553346",
+          "0.9150553347"
+        ]
+      },
+      {
+        "d": 10,
+        "n": 11,
+        "Q_sum_exact": "11/20",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.9284154981",
+          "0.9284154982"
+        ],
+        "c52_dec_bracket": [
+          "3.7113336621",
+          "3.7113336622"
+        ],
+        "cQ_dec_bracket": [
+          "0.9307482150",
+          "0.9307482151"
+        ]
+      },
+      {
+        "d": 20,
+        "n": 21,
+        "Q_sum_exact": "21/40",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.9633942068",
+          "0.9633942069"
+        ],
+        "c52_dec_bracket": [
+          "3.8529742349",
+          "3.8529742350"
+        ],
+        "cQ_dec_bracket": [
+          "0.9639970820",
+          "0.9639970821"
+        ]
+      },
+      {
+        "d": 50,
+        "n": 51,
+        "Q_sum_exact": "51/100",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.9851471679",
+          "0.9851471680"
+        ],
+        "c52_dec_bracket": [
+          "3.9404901445",
+          "3.9404901446"
+        ],
+        "cQ_dec_bracket": [
+          "0.9852457023",
+          "0.9852457024"
+        ]
+      },
+      {
+        "d": 100,
+        "n": 101,
+        "Q_sum_exact": "101/200",
+        "cubic_saturation_exact": true,
+        "c51_dec_bracket": [
+          "0.9925371433",
+          "0.9925371434"
+        ],
+        "c52_dec_bracket": [
+          "3.9701237591",
+          "3.9701237592"
+        ],
+        "cQ_dec_bracket": [
+          "0.9925619580",
+          "0.9925619581"
+        ]
+      }
+    ],
+    "universal_c51_gt_1_minus_3_over_4d_certified": true,
+    "universal_c52_gt_4_minus_3_over_d_certified": true
+  }
+}
